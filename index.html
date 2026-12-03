@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lobster 3D Modeling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* Carbon red: one dark theme. Full-width project strips, image left / spec right, cut-corner frames. */
+:root {
+  color-scheme: dark;
+  --carbon: #0c0c0d;
+  --panel: #151517;
+  --line: #2a2a2e;
+  --red: #e0302d;
+  --red-deep: #a81f1d;
+  --text: #f3f3f1;
+  --muted: #a3a3a8;
+  --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --cut: 26px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--carbon); color: var(--text);
+  font-family: var(--body); font-size: 17px; line-height: 1.55;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--display); font-style: italic; font-weight: 800; text-transform: uppercase; line-height: 0.95; margin: 0; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 5; background: rgba(12,12,13,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.brand { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 26px; letter-spacing: 0.5px; text-decoration: none; text-transform: uppercase; }
+.brand span { color: var(--red); }
+nav { display: flex; gap: 26px; flex-wrap: wrap; }
+nav a { text-decoration: none; font-weight: 500; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
+nav a:hover { color: var(--text); }
+
+/* buttons */
+.btn { display: inline-block; background: var(--red); color: #fff; text-decoration: none; font-family: var(--display); font-style: italic; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 0.6px; padding: 12px 26px; transform: skewX(-8deg); transition: background 0.15s; }
+.btn > span { display: inline-block; transform: skewX(8deg); }
+.btn:hover { background: var(--red-deep); }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 2px var(--text); background: transparent; }
+
+/* hero */
+.hero { padding: 56px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.kicker { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+h1 { font-size: clamp(52px, 8vw, 104px); }
+.rule { height: 5px; width: 120px; background: var(--red); transform: skewX(-30deg); margin: 22px 0; }
+.lede { color: var(--muted); max-width: 46ch; margin: 0 0 28px; font-size: 19px; }
+.cta { display: flex; gap: 18px; flex-wrap: wrap; padding-left: 6px; }
+.frame { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); background: var(--panel); }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+
+/* facts strip */
+.facts { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.facts li { padding: 20px 18px; border-left: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.facts li:first-child { border-left: 0; padding-left: 0; }
+.facts b { display: block; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 30px; color: var(--text); text-transform: uppercase; line-height: 1.05; }
+
+/* sections */
+section { padding: 72px 0; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+h2 { font-size: clamp(40px, 5.5vw, 68px); }
+.head p { color: var(--muted); max-width: 44ch; margin: 0; }
+
+/* work */
+.project { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); }
+.project:nth-of-type(even) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+.project:nth-of-type(even) .shots { order: 2; }
+.shots { display: grid; gap: 10px; min-width: 0; }
+.shots.two { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.shots.two .shot { aspect-ratio: auto; height: 420px; }
+.shot { all: unset; cursor: zoom-in; display: block; aspect-ratio: 21 / 9; overflow: hidden; }
+.shot.tall { aspect-ratio: 12 / 5; }
+.shot:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.shot img { transition: transform 0.35s ease; }
+.shot:hover img { transform: scale(1.03); }
+.no { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 20px; color: var(--red); letter-spacing: 1px; }
+h3 { font-size: 40px; margin: 4px 0 12px; }
+.project p { color: var(--muted); margin: 0 0 16px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.tags li { font-size: 13px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 10px; border: 1px solid var(--line); color: var(--text); }
+
+/* services */
+.svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.svc article { background: var(--carbon); padding: 28px 26px 30px; }
+.svc h3 { font-size: 30px; margin: 0 0 10px; }
+.svc p { color: var(--muted); margin: 0 0 14px; font-size: 16px; }
+.svc ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.svc li { padding: 6px 0 6px 18px; position: relative; border-top: 1px solid var(--line); }
+.svc li::before { content: ""; position: absolute; left: 0; top: 15px; width: 9px; height: 3px; background: var(--red); transform: skewX(-30deg); }
+
+/* process */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; counter-reset: step; list-style: none; margin: 0; padding: 0; }
+.steps li { counter-increment: step; border-top: 3px solid var(--red); padding-top: 16px; }
+.steps li::before { content: "0" counter(step); font-family: var(--display); font-style: italic; font-weight: 800; font-size: 44px; color: var(--line); line-height: 1; display: block; margin-bottom: 6px; -webkit-text-stroke: 1px #55555b; }
+.steps b { font-family: var(--display); font-style: italic; font-weight: 700; font-size: 26px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+.steps span { color: var(--muted); font-size: 16px; }
+
+/* contact */
+.contact { background: var(--panel); border-top: 5px solid var(--red); }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.contact p { color: var(--muted); max-width: 48ch; }
+.brief { list-style: none; margin: 0; padding: 0; }
+.brief li { padding: 12px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; font-size: 16px; }
+.brief li b { font-weight: 600; }
+.brief li span { color: var(--muted); }
+.reach { margin-top: 24px; padding: 18px 20px; border: 1px dashed #55555b; font-size: 18px; }
+.reach small { display: block; color: var(--muted); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+footer { padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+
+/* lightbox */
+dialog { border: 0; padding: 0; background: transparent; max-width: min(96vw, 1500px); }
+dialog::backdrop { background: rgba(0,0,0,0.88); }
+dialog img { max-height: 86vh; width: auto; margin: 0 auto; }
+dialog form { text-align: right; margin-bottom: 8px; }
+dialog button { background: none; border: 1px solid #55555b; color: var(--text); font-family: var(--body); font-size: 14px; padding: 6px 14px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+
+@media (max-width: 860px) {
+  .hero-grid, .contact-grid, .project, .project:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); }
+  .project:nth-of-type(even) .shots { order: 0; }
+  .facts ul, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts li:nth-child(3) { border-left: 0; padding-left: 0; }
+  .facts li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .svc { grid-template-columns: minmax(0, 1fr); }
+  .shots.two .shot { height: 300px; }
+  nav { gap: 14px; }
+  nav a { font-size: 13px; }
+  section { padding: 52px 0; }
+}
+@media (max-width: 480px) {
+  .bar { height: auto; padding: 10px 0; flex-wrap: wrap; }
+  .shots.two { grid-template-columns: minmax(0, 1fr); }
+  .shots.two .shot { height: auto; aspect-ratio: 3 / 2; }
+  .brief li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .shot img, .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">Lobster <span>3D</span></a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">3D modeling for games</p>
+      <h1>Built for the game</h1>
+      <div class="rule"></div>
+      <p class="lede">Weapons, clothing and props, modeled in Blender and delivered ready to drop into your engine: clean meshes, PBR textures, LODs and collision.</p>
+      <div class="cta">
+        <a class="btn" href="#contact"><span>Request a quote</span></a>
+        <a class="btn ghost" href="#work"><span>See the work</span></a>
+      </div>
+    </div>
+    <div class="frame"><img src="img/crossbow.jpg" alt="Render of a black and orange compound crossbow with a scope" width="1459" height="734"></div>
+  </div>
+</div>
+
+<div class="facts">
+  <div class="wrap">
+    <ul>
+      <li><b>Game-ready</b>LODs and collision included</li>
+      <li><b>PBR textures</b>Up to 4096 px, baked clean</li>
+      <li><b>FBX, GLB, OBJ</b>STL and 3MF for printing</li>
+      <li><b>Reforger ready</b>Game-ready for Arma Reforger</li>
+    </ul>
+  </div>
+</div>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head">
+      <h2>Selected work</h2>
+      <p>Every piece here was modeled, textured and set up by me. Select a picture to see it larger.</p>
+    </div>
+
+    <article class="project">
+      <div class="shots">
+        <button class="shot frame" type="button"><img src="img/crossbow.jpg" alt="Compound crossbow, three-quarter view" loading="lazy"></button>
+      </div>
+      <div>
+        <div class="no">01 / Weapon</div>
+        <h3>LX-400 compound crossbow</h3>
+        <p>A full working weapon: moving limbs and cams, a string-draw and bolt-load reload animation, scope and custom sounds.</p>
+        <ul class="tags"><li>Hard surface</li><li>Animated</li><li>Game-ready</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="shots">
+        <button class="shot frame" type="button"><img src="img/rifle.jpg" alt="Two bolt-action rifles on bipods, one black and one tan" loading="lazy"></button>
+      </div>
+      <div>
+        <div class="no">02 / Weapon</div>
+        <h3>LT-308 takedown rifle</h3>
+        <p>A bolt-action rifle in two calibres and colours that packs into a hard case. The character builds it by hand, part by part, with a full custom animation.</p>
+        <ul class="tags"><li>Hard surface</li><li>2 variants</li><li>Character animation</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="shots two">
+        <button class="shot frame" type="button"><img src="img/suit.jpg" alt="Black suit with white shirt and tie on a character" loading="lazy"></button>
+        <button class="shot frame" type="button"><img src="img/shoes.jpg" alt="Close-up of a black patent dress shoe" loading="lazy"></button>
+      </div>
+      <div>
+        <div class="no">03 / Clothing</div>
+        <h3>Black suit and dress shoes</h3>
+        <p>Jacket, trousers and patent derbies fitted to the game body within millimetres, skinned to the skeleton so it bends cleanly. 4096 px textures with painted stitching.</p>
+        <ul class="tags"><li>Clothing</li><li>Skinned</li><li>Game-ready</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="shots">
+        <button class="shot frame" type="button" style="aspect-ratio:1600/575"><img src="img/mxkits.jpg" alt="Eight motocross team kits side by side in different colours" loading="lazy"></button>
+        <button class="shot frame tall" type="button"><img src="img/helmets.jpg" alt="Grid of 24 motocross helmets in team, camo and plain designs" loading="lazy"></button>
+      </div>
+      <div>
+        <div class="no">04 / Gear set</div>
+        <h3>MX gear</h3>
+        <p>A motocross gear set of 49 items: 8 full team kits with their own helmet, jersey, pants and boots, plus 24 helmet designs in team, rally, camo and plain colours.</p>
+        <ul class="tags"><li>Clothing</li><li>49 items</li><li>Texture variants</li></ul>
+      </div>
+    </article>
+
+    <article class="project">
+      <div class="shots">
+        <button class="shot frame" type="button"><img src="img/props.jpg" alt="Eight military field props: generator, fuel drum, jerry can, pallet, ammo crate, ammo can, concrete barrier and tank trap" loading="lazy"></button>
+        <button class="shot frame" type="button"><img src="img/propswire.jpg" alt="The same field props shown with their wireframe" loading="lazy"></button>
+      </div>
+      <div>
+        <div class="no">05 / Props</div>
+        <h3>Military field props</h3>
+        <p>A pack of 8 engine-neutral props with worn PBR materials, LODs and collision meshes. The wireframe shot shows the topology you get.</p>
+        <ul class="tags"><li>Props</li><li>8 models</li><li>LODs and collision</li></ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="services" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>Services</h2>
+      <p>One model or a full set. You get the source files and everything needed to use it.</p>
+    </div>
+    <div class="svc">
+      <article>
+        <h3>Custom game models</h3>
+        <p>Weapons, attachments, props and gear built from your photos or references.</p>
+        <ul><li>Accurate to the reference</li><li>Clean topology, no shading streaks</li><li>FBX, GLB and OBJ</li></ul>
+      </article>
+      <article>
+        <h3>Clothing and gear</h3>
+        <p>Garments fitted to the character body and skinned so they move correctly.</p>
+        <ul><li>Fitted by measurement</li><li>Skinned to your skeleton</li><li>Colour and camo variants</li></ul>
+      </article>
+      <article>
+        <h3>Game-ready for Reforger</h3>
+        <p>Models delivered game-ready for Arma Reforger.</p>
+        <ul><li>LOD chain and colliders</li><li>Game materials and textures</li><li>Metre-scale FBX export</li></ul>
+      </article>
+      <article>
+        <h3>Textures and materials</h3>
+        <p>PBR texture sets with real surface detail, wear and sharp fine detail.</p>
+        <ul><li>Up to 4096 px</li><li>Baked normals and AO</li><li>Seams that line up</li></ul>
+      </article>
+      <article>
+        <h3>Optimisation</h3>
+        <p>Make an existing model game-ready without changing its shape.</p>
+        <ul><li>LODs that keep the silhouette</li><li>Collision meshes</li><li>UV clean-up</li></ul>
+      </article>
+      <article>
+        <h3>3D-printable models</h3>
+        <p>Watertight models prepared for printing at real-world size.</p>
+        <ul><li>Wall thickness checked</li><li>Millimetre scale</li><li>STL, 3MF and OBJ</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="process" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>How it works</h2>
+      <p>You see the model before it is finished, so changes happen early.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Brief</b><span>You send references, the target game or engine and your deadline. I reply with a price and a date.</span></li>
+      <li><b>Shape preview</b><span>I build the shape and send renders next to your references for approval.</span></li>
+      <li><b>Detail and textures</b><span>UVs, textures, LODs and collision. You get close-up renders of every side.</span></li>
+      <li><b>Delivery</b><span>Source file, exports and textures in one package, tested before it reaches you.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap contact-grid">
+    <div>
+      <h2>Request a quote</h2>
+      <div class="rule"></div>
+      <p>Tell me what you need and I will come back with a price and a delivery date.</p>
+      <div class="reach">
+        <small>Discord</small>
+        iraqlobster69
+        <small style="margin-top:14px">Email</small>
+        <a href="mailto:lobsterplayz20@gmail.com">lobsterplayz20@gmail.com</a>
+      </div>
+    </div>
+    <ul class="brief" aria-label="What to include in your message">
+      <li><b>What</b><span>The item, with photos or reference links</span></li>
+      <li><b>Where</b><span>The game or engine it is for, or 3D printing</span></li>
+      <li><b>Detail</b><span>Triangle budget, texture size and variants, if you have them</span></li>
+      <li><b>Extras</b><span>Animation, skinning, LODs or collision</span></li>
+      <li><b>When</b><span>Your deadline</span></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Lobster 3D. All models and renders shown are my own work.</div>
+</footer>
+
+<dialog id="lightbox" aria-label="Larger picture">
+  <form method="dialog"><button>Close</button></form>
+  <img id="lightbox-img" src="" alt="">
+</dialog>
+
+<script>
+(function () {
+  var box = document.getElementById('lightbox');
+  var big = document.getElementById('lightbox-img');
+  if (!box || !box.showModal) return;
+  document.querySelectorAll('.shot').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var im = b.querySelector('img');
+      big.src = im.src; big.alt = im.alt;
+      box.showModal();
+    });
+  });
+  box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+})();
+</script>
+</body>
+</html>
