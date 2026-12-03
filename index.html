@@ -118,6 +118,21 @@ h3 { font-size: 40px; margin: 4px 0 12px; }
 .brief li span { color: var(--muted); }
 .reach { margin-top: 24px; padding: 18px 20px; border: 1px dashed #55555b; font-size: 18px; }
 .reach small { display: block; color: var(--muted); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.req { display: grid; gap: 16px; }
+.req .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.req label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text); }
+.req label i { font-style: normal; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.req input[type="text"], .req input[type="email"], .req select, .req textarea { width: 100%; background: var(--carbon); color: var(--text); border: 1px solid #3a3a40; border-radius: 0; padding: 11px 12px; font: 400 16px/1.4 var(--body); text-transform: none; letter-spacing: 0; }
+.req textarea { resize: vertical; }
+.req input::placeholder, .req textarea::placeholder { color: #6f6f76; }
+.req input:focus-visible, .req select:focus-visible, .req textarea:focus-visible { outline: 2px solid var(--red); outline-offset: 0; border-color: var(--red); }
+.req input[type="file"] { font: 400 15px var(--body); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.req fieldset { border: 1px solid var(--line); margin: 0; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.req legend { font-size: 14px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; padding: 0 6px; }
+.req .chk { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 400; }
+.req .chk input { accent-color: var(--red); width: 17px; height: 17px; }
+.req button.btn { border: 0; cursor: pointer; justify-self: start; margin-left: 6px; }
+.req .fine { margin: 0; font-size: 14px; color: var(--muted); }
 footer { padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
 
 /* lightbox */
@@ -143,7 +158,7 @@ dialog button { background: none; border: 1px solid #55555b; color: var(--text);
   .bar { height: auto; padding: 10px 0; flex-wrap: wrap; }
   .shots.two { grid-template-columns: minmax(0, 1fr); }
   .shots.two .shot { height: auto; aspect-ratio: 3 / 2; }
-  .brief li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .req .row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -327,21 +342,52 @@ dialog button { background: none; border: 1px solid #55555b; color: var(--text);
     <div>
       <h2>Request a quote</h2>
       <div class="rule"></div>
-      <p>Tell me what you need and I will come back with a price and a delivery date.</p>
+      <p>Fill in the form and I will come back with a price and a delivery date.</p>
       <div class="reach">
-        <small>Discord</small>
+        <small>Or reach me directly on Discord</small>
         iraqlobster69
         <small style="margin-top:14px">Email</small>
         <a href="mailto:lobsterplayz20@gmail.com">lobsterplayz20@gmail.com</a>
       </div>
     </div>
-    <ul class="brief" aria-label="What to include in your message">
-      <li><b>What</b><span>The item, with photos or reference links</span></li>
-      <li><b>Where</b><span>The game or engine it is for, or 3D printing</span></li>
-      <li><b>Detail</b><span>Triangle budget, texture size and variants, if you have them</span></li>
-      <li><b>Extras</b><span>Animation, skinning, LODs or collision</span></li>
-      <li><b>When</b><span>Your deadline</span></li>
-    </ul>
+    <form class="req" id="request-form" action="https://formsubmit.co/lobsterplayz20@gmail.com" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_subject" value="New model request (Lobster 3D site)">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="https://iraqlobster69.github.io/lobster3d/thanks.html">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+      <div class="row">
+        <label for="rq-name">Your name<input id="rq-name" name="Name" type="text" required autocomplete="name"></label>
+        <label for="rq-email">Your email<input id="rq-email" name="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+      </div>
+      <div class="row">
+        <label for="rq-discord">Discord name <i>optional</i><input id="rq-discord" name="Discord" type="text"></label>
+        <label for="rq-for">What is it for
+          <select id="rq-for" name="For" required>
+            <option value="">Choose one</option>
+            <option>Arma Reforger</option>
+            <option>Another game or engine</option>
+            <option>3D printing</option>
+            <option>Renders or other</option>
+          </select>
+        </label>
+      </div>
+      <label for="rq-what">What do you need<textarea id="rq-what" name="Request" rows="5" required placeholder="A bolt-action rifle with a folding stock, matched to the photos below"></textarea></label>
+      <label for="rq-links">Reference links <i>optional</i><textarea id="rq-links" name="Reference links" rows="2" placeholder="Links to photos, product pages or concept art"></textarea></label>
+      <label for="rq-file">Reference picture <i>optional, PNG or JPG, up to 10 MB</i><input id="rq-file" name="attachment" type="file" accept="image/png, image/jpeg"></label>
+      <fieldset>
+        <legend>Extras</legend>
+        <label class="chk" for="rq-x1"><input id="rq-x1" type="checkbox" name="Extras: textures" value="yes">Textures</label>
+        <label class="chk" for="rq-x2"><input id="rq-x2" type="checkbox" name="Extras: LODs and collision" value="yes">LODs and collision</label>
+        <label class="chk" for="rq-x3"><input id="rq-x3" type="checkbox" name="Extras: skinning" value="yes">Skinning</label>
+        <label class="chk" for="rq-x4"><input id="rq-x4" type="checkbox" name="Extras: animation" value="yes">Animation</label>
+      </fieldset>
+      <div class="row">
+        <label for="rq-when">Deadline <i>optional</i><input id="rq-when" name="Deadline" type="text" placeholder="End of January"></label>
+        <label for="rq-budget">Budget <i>optional</i><input id="rq-budget" name="Budget" type="text" placeholder="$150"></label>
+      </div>
+      <button class="btn" type="submit"><span>Send request</span></button>
+      <p class="fine">Your request goes straight to my inbox. You may be asked to confirm you are not a robot.</p>
+    </form>
   </div>
 </section>
 
